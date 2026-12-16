@@ -4,7 +4,7 @@ A natal chart read like a dashboard. Enter a birth date, time and place, and Atr
 
 Everything runs in the browser. The birth data is not sent anywhere and is not stored. There is no server, no analytics and no outside requests: fonts and city data ship with the page.
 
-**Live:** open `index.html`, or the page in the portfolio case: [Atria case study](https://designportfoliov2-pink.vercel.app/atria.html).
+**Live:** [neurotesa.github.io/Atria](https://neurotesa.github.io/Atria/) · Case study: [Atria in the portfolio](https://designportfoliov2-pink.vercel.app/atria.html)
 
 ## What's inside
 
