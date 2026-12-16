@@ -1,0 +1,80 @@
+<aside class="side" id="side"></aside>
+<div class="wrap" id="pg-profile"></div>
+<div class="wrap" id="pg-year" hidden>
+  <header>
+    <p class="eyebrow" id="eb">Мой год</p>
+    <h1 id="ttl">Мой год</h1>
+    <p class="sub"></p>
+  </header>
+
+  
+  <p class="note"></p>
+
+  <div class="zoom">
+    <label class="ysel"><span class="sr">Год</span><select id="ysel" aria-label="Выбрать год"></select></label>
+    <span class="seg" role="group" aria-label="Масштаб"><button type="button" id="zout" aria-label="Уменьшить">−</button><output id="zval">весь период</output><button type="button" id="zin" aria-label="Увеличить">+</button></span>
+    <button type="button" id="zyear">Год</button><button type="button" id="zall">Весь период</button>
+    <button type="button" id="pl" aria-label="Назад по времени">←</button><button type="button" id="pr" aria-label="Вперёд по времени">→</button>
+  </div>
+  <div class="chart" id="chart"><svg id="svg" viewBox="0 0 960 330" role="img" aria-label="Шкала тяжести, удачи и перемен с 2021 по 2037 год"></svg></div>
+  <input type="range" id="pos" min="0" max="1000" value="0" aria-label="Положение на шкале времени">
+  <div class="legend" id="legend"><button type="button" class="tg" data-k="sa" aria-pressed="true"><i class="sw" style="background:var(--heavy)"></i>Сатурн — давление, ограничения</button><button type="button" class="tg" data-k="ne" aria-pressed="true"><i class="sw" style="background:var(--nep)"></i>Нептун — туман, неясность</button><button type="button" class="tg" data-k="pl" aria-pressed="true"><i class="sw" style="background:var(--plu)"></i>Плутон — кризис, перестройка</button><button type="button" class="tg" data-k="lu" aria-pressed="true"><i class="sw" style="background:var(--luck)"></i>Удача: Юпитер и мягкие касания</button><button type="button" class="tg" data-k="ch" aria-pressed="true"><i class="sw" style="background:var(--chg)"></i>Перемены: Уран, затмения</button><button type="button" class="tg" data-k="win" aria-pressed="true"><i class="sw" style="background:var(--now)"></i>Окна: работа, дом, партнёр</button><button type="button" class="tg" data-k="ev" aria-pressed="true"><i class="sw" style="background:var(--muted);width:10px;height:10px;border-radius:50%"></i>События под графиком</button></div><div class="legend" style="margin-top:-10px;font-size:13px;color:var(--muted)"><span><i class="sw" style="background:var(--now)"></i>окно работы</span><span><i class="sw" style="background:var(--home)"></i>окно переезда и дома</span><span><i class="sw" style="background:var(--love)"></i>окно встречи партнёра</span></div>
+
+  <section class="yblock" id="ypanel" role="tabpanel" aria-labelledby="yhead">
+  <h2 id="yhead" class="ysec">Год</h2>
+  <div class="ytabs" id="ytabs" role="tablist" aria-label="Годы"></div>
+  <div class="summary"></div>
+
+  <div class="wins" id="wins"></div>
+  <div class="card best" id="best"></div>
+  <div class="card best" id="worst"></div>
+
+  <div class="months" id="months"></div>
+  </section>
+  <div class="tip" id="tip"></div>
+</div>
+
+
+<div class="wrap" id="pg-globe" hidden>
+  <header>
+    <div><p class="eyebrow">Астрокартография</p>
+    <h1>Глобус</h1></div>
+    <div class="birth"></div>
+  </header>
+
+  <div class="stage">
+    <div class="globe-box" id="box">
+      <canvas id="globecv" width="800" height="800" aria-label="Вращающийся глобус с линиями планет"></canvas>
+      <div class="hint">Тяните, чтобы повернуть · нажмите на линию</div>
+      <div class="pop" id="pop" hidden></div>
+      <div class="controls">
+        <div class="grp"></div>
+        <div class="grp">
+          <button id="zoomOut" type="button" aria-label="Отдалить">−</button>
+          <button id="zoomIn" type="button" aria-label="Приблизить">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <p class="sec-label">Планеты</p>
+        <div class="chips" id="planets"></div>
+      </div>
+      <div>
+        <p class="sec-label">Точки</p>
+        <div class="chips" id="angles"></div>
+      </div>
+      <div class="info" id="info"></div>
+      <div>
+        <p class="sec-label">Перейти к городу</p>
+        <div class="cities" id="cities"></div>
+      </div>
+      <p class="note">Сплошная линия — планета восходит (Асц) или в зените (MC). Пунктир — заходит (Дсц) или под ногами (IC). Тёмные точки — крупные города на линиях Юпитера, Венеры и Меркурия (до ~100 км) и в зоне линий Солнца (до ~400 км). Точность около 100 км: одна минута во времени рождения сдвигает линии примерно на 20–25 км.</p>
+    </div>
+  </div>
+</div>
+
+
+<div class="wrap" id="pg-tab" hidden></div>
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>

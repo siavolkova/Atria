@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atria · Build your chart — Anastasia Volkova</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/fonts/atria-fonts.css">
+<style>
+:root{--ink:#ECEEF4;--mut:#8D93A5;--line:rgba(255,255,255,.12);--acc:#9C97F5;--err:#FF7A7A;--warn:#F2C46B;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:#07080C}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Onest",system-ui,sans-serif;font-weight:400;letter-spacing:.012em;-webkit-font-smoothing:antialiased;
+ background:radial-gradient(900px 600px at 18% -10%,rgba(98,92,190,.35),transparent 60%),radial-gradient(700px 500px at 95% 0%,rgba(60,90,170,.18),transparent 60%),#07080C no-repeat}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:url(data:image/jpeg;base64,__STARS__) center top/cover no-repeat;opacity:.45;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 100%);mask-image:linear-gradient(180deg,#000 30%,transparent 100%)}
+.page{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 20px 56px}
+.top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.back{color:var(--mut);text-decoration:none;font-size:14px}.back:hover{color:var(--ink)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#8C86F0,#5A6CF0);color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px}
+.brand b{font-weight:500;font-size:21px;letter-spacing:-.02em}
+.lsw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.035)}
+.lsw button{height:auto;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--mut);background:none;border:0}
+.lsw button[aria-pressed=true]{background:#ECEEF4;color:#0B0C10}
+.card{width:100%;max-width:520px;border:1px solid transparent;border-radius:18px;padding:28px 28px 26px;
+ background:linear-gradient(160deg,#14151d,#0e0f15) padding-box,linear-gradient(135deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.07) 22%,rgba(255,255,255,.04) 60%,rgba(160,155,255,.28) 100%) border-box;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+h1{font-weight:400;font-size:26px;letter-spacing:-.01em;margin:0 0 8px;line-height:1.2}
+.lead{font-size:14.5px;color:var(--mut);line-height:1.5;margin:0 0 22px}
+form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.lbl{font-size:13px;color:var(--mut)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=search]{width:100%;height:46px;font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:10px;padding:0 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:#5E6476}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(156,151,245,.18)}
+input:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:9px 8px;border-radius:9px;font-size:14px;color:var(--mut);cursor:pointer;border:1px solid transparent}
+.seg input:checked+span{color:#fff;background:linear-gradient(180deg,#2a2b39,#1d1e28) padding-box,linear-gradient(120deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 50%,rgba(160,155,255,.35)) border-box}
+.seg input:focus-visible+span{outline:2px solid rgba(156,151,245,.6)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;user-select:none;width:max-content;max-width:100%;color:var(--ink)}
+.toggle input{width:18px;height:18px;accent-color:#8C86F0}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.45}
+.tz{font-size:13px;color:var(--mut);background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.45}
+.tz b{color:var(--ink);font-weight:500}
+.warn{font-size:13px;color:var(--warn);background:rgba(242,196,107,.08);border-radius:10px;padding:10px 12px;line-height:1.45}
+.err{font-size:13px;color:var(--err);min-height:1px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+button{height:46px;font:inherit;font-size:15px;border-radius:10px;cursor:pointer;color:#fff;border:1px solid transparent;transition:filter .15s}
+button:hover{filter:brightness(1.12)}button:active{filter:brightness(1.25)}
+.primary{background:linear-gradient(135deg,#8C86F0,#5A6CF0);box-shadow:0 8px 24px rgba(90,108,240,.3)}
+.ghost{background:linear-gradient(180deg,#16171f,#111218) padding-box,linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.05) 50%,rgba(255,255,255,.12)) border-box}
+.done{font-size:13.5px;color:var(--mut);text-align:center;line-height:1.5;margin:0}
+.priv{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);line-height:1.5;margin:2px 0 0}
+.priv svg{flex:none;margin-top:2px}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;z-index:50;background:#07080C;display:flex;flex-direction:column}
+#view .vbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(10,10,14,.9)}
+#view .vbar .r{display:flex;gap:8px;align-items:center;flex:none}
+#view .vbar button.b{height:38px;padding:0 14px;font-size:14px;white-space:nowrap;flex:none}
+#view .vbar .ttl{font-size:14px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#view iframe{flex:1;width:100%;border:0;background:#07080C}
+@media (max-width:480px){.card{padding:22px 18px}.row,.btns{grid-template-columns:1fr}#view .vbar .ttl{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><a class="back" id="back" href="atria.html" data-t="back"></a><div class="brand"><i>A</i><b>Atria</b></div>
+    <div class="lsw" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ru">RU</button></div></div>
+  <div class="card">
+    <h1 data-t="h1"></h1>
+    <p class="lead" data-t="lead"></p>
+    <form id="f" novalidate>
+      <div class="field"><label for="nm" data-t="name"></label><input type="text" id="nm" data-ph="namePh" autocomplete="off"></div>
+      <div class="field" id="b-g"><span class="lbl" data-t="gender"></span>
+        <div class="seg" role="radiogroup"><label><input type="radio" name="g" value="f" checked><span data-t="female"></span></label><label><input type="radio" name="g" value="m"><span data-t="male"></span></label></div></div>
+      <div class="row">
+        <div class="field"><label for="dt" data-t="date"></label><input type="date" id="dt" min="1900-01-01" max="2099-12-31"></div>
+        <div class="field"><label for="tm" data-t="time"></label><input type="time" id="tm"></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="unk"><span data-t="unk"></span></label>
+      <div class="warn" id="unkw" hidden data-t="unkw"></div>
+      <div class="field"><span class="lbl" data-t="place"></span>
+        <div class="seg" role="radiogroup"><label><input type="radio" name="pm" value="list" checked><span data-t="fromList"></span></label><label><input type="radio" name="pm" value="manual"><span data-t="manual"></span></label></div></div>
+      <div class="field" id="b-list"><input type="search" id="ct" list="cities" data-ph="cityPh" autocomplete="off"><datalist id="cities"></datalist><span class="hint" data-t="cityHint"></span></div>
+      <div id="b-man" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div class="field"><label for="pn" data-t="pn"></label><input type="text" id="pn" data-ph="pnPh"></div>
+        <div class="row">
+          <div class="field"><label for="la" data-t="lat"></label><input type="number" id="la" step="0.01" placeholder="44.79"></div>
+          <div class="field"><label for="lo" data-t="lon"></label><input type="number" id="lo" step="0.01" placeholder="20.45"></div>
+        </div>
+      </div>
+      <div class="tz" id="tzbox"></div>
+      <label class="toggle"><input type="checkbox" id="tzman"><span data-t="tzman"></span></label>
+      <div class="field" id="b-tz" hidden><label for="tz" data-t="tzl"></label><input type="number" id="tz" step="0.25" min="-12" max="14" data-ph="tzPh"></div>
+      <div class="err" id="err" role="alert"></div>
+      <div class="btns"><button type="submit" class="primary" id="go" data-t="build"></button><button type="button" class="ghost" id="dl" data-t="download"></button></div>
+      <p class="priv"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 1 1 12 0v2m-13 0h14v11H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-t="priv"></span></p>
+      <p class="done" id="done" hidden></p>
+    </form>
+  </div>
+</div>
+<div id="view" hidden><div class="vbar"><button type="button" class="ghost b" id="vback" data-t="toForm"></button><span class="ttl" id="vttl"></span>
+  <div class="r"><div class="lsw" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ru">RU</button></div><button type="button" class="primary b" id="vdl" data-t="download"></button></div></div>
+  <iframe id="vf" title="Atria"></iframe></div>
+<script>__TZJS__</script>
+<script>
+const UI={
+en:{back:'← Atria case',h1:'Build your chart',lead:'Enter a birth date, time and place. The chart is built right here: profile, My year, globe and readings. You can download it as a single HTML file.',
+ name:'Name',namePh:'How to label the chart',gender:'Gender',female:'Female',male:'Male',date:'Date of birth',time:'Time of birth',unk:'Exact time unknown',
+ unkw:'Without a time there will be no houses, Ascendant, MC, globe or “City and country”. The matrix, planets in signs and My year are calculated from the date.',
+ place:'Place of birth',fromList:'City from the list',manual:'Coordinates',cityPh:'Start typing a city',cityHint:'If your city is not on the list, choose “Coordinates”.',
+ pn:'Place name (for the label)',pnPh:'e.g. Novi Sad',lat:'Latitude (north +, south −)',lon:'Longitude (east +, west −)',
+ tzman:'Set UTC offset manually',tzl:'UTC offset in hours at the moment of birth',tzPh:'e.g. 1, −5 or 5.5',build:'Build chart',download:'Download HTML',toForm:'← Back to form',
+ priv:'The chart is calculated in your browser. Your date, time and place of birth are not sent anywhere and are not stored.',
+ tzWait:'The time zone will be calculated from the place and date of birth.',tzManual:'The offset you enter below will be used.',
+ tzAuto:(o,z)=>`Time zone: <b>${o}</b> (${z}), including daylight saving on that date. If you know better, set it manually.`,tzFail:'Could not detect the time zone for this place; set the UTC offset manually.',
+ eDate:'Enter the date of birth',eYear:'Year of birth must be between 1900 and 2099',eTime:'Enter the time of birth or tick “Exact time unknown”',eList:'Choose a city from the list or switch to coordinates',eMan:'Enter latitude (−90…90) and longitude (−180…180)',
+ eTz:'Enter a UTC offset from −12 to +14',eTzAuto:'Could not detect the time zone; set the UTC offset manually',ePolar:'Placidus houses are not calculated above 66.5° latitude; tick “Exact time unknown” or choose another place',
+ defName:'Chart',done:f=>`Done: “${f}”. The file opens in any browser.`},
+ru:{back:'← Кейс Atria',h1:'Своя карта',lead:'Введите дату, время и место рождения: карта построится прямо здесь — профиль, «Мой год», глобус и разборы. Её можно скачать одним HTML-файлом.',
+ name:'Имя',namePh:'Как подписать карту',gender:'Пол — нужен для окончаний в текстах',female:'Женский',male:'Мужской',date:'Дата рождения',time:'Время рождения',unk:'Точное время неизвестно',
+ unkw:'Без времени не будет домов, Асцендента, MC, глобуса и разбора «Город и страна». Матрица, планеты в знаках и «Мой год» посчитаются по дате.',
+ place:'Место рождения',fromList:'Город из списка',manual:'Координаты вручную',cityPh:'Начните вводить город',cityHint:'Если города нет в списке — выберите «Координаты вручную».',
+ pn:'Название места (для подписи)',pnPh:'например, Нови-Сад',lat:'Широта (север +, юг −)',lon:'Долгота (восток +, запад −)',
+ tzman:'Указать UTC вручную',tzl:'Смещение от UTC в часах в момент рождения',tzPh:'например, 1, −5 или 5.5',build:'Построить карту',download:'Скачать HTML',toForm:'← К форме',
+ priv:'Карта считается в вашем браузере. Дата, время и место рождения никуда не отправляются и не сохраняются.',
+ tzWait:'Часовой пояс посчитается по месту и дате рождения.',tzManual:'Будет использовано смещение, которое вы укажете ниже.',
+ tzAuto:(o,z)=>`Часовой пояс: <b>${o}</b> (${z}) — с учётом летнего времени на эту дату. Если знаете точнее — укажите вручную.`,tzFail:'Не получилось определить пояс по месту — укажите UTC вручную.',
+ eDate:'Укажите дату рождения',eYear:'Год рождения — от 1900 до 2099',eTime:'Укажите время рождения или отметьте, что оно неизвестно',eList:'Выберите город из списка или переключитесь на координаты',eMan:'Впишите широту (−90…90) и долготу (−180…180)',
+ eTz:'Укажите смещение UTC от −12 до +14',eTzAuto:'Не получилось определить часовой пояс — укажите UTC вручную',ePolar:'Выше 66,5° широты дома по Плацидусу не считаются — отметьте, что время неизвестно, или укажите другое место',
+ defName:'Карта',done:f=>`Готово: «${f}». Файл открывается в любом браузере.`}};
+const CITIES={ru:__CITIES_RU__,en:__CITIES_EN__};
+const HEAD=__HEAD__, LIBS=__LIBS__, PART={ru:__PART_RU__,en:__PART_EN__};
+const FONTCSS=new URL('assets/fonts/atria-fonts.css',location.href).href;
+const $=id=>document.getElementById(id);
+let lang=(()=>{try{const s=localStorage.getItem('atria-lang');if(s==='ru'||s==='en')return s;}catch(e){} return /\/ru\//.test(document.referrer)?'ru':'en';})();
+const T=k=>UI[lang][k];
+const label=c=>c[0]+(c[3]?', '+c[3]:'');
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=T(e.dataset.ph));
+  document.querySelectorAll('.lsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  $('b-g').hidden=lang!=='ru';
+  $('back').href=lang==='ru'?'ru/atria.html':'atria.html';
+  document.title=lang==='ru'?'Atria · Своя карта — Анастасия Волкова':'Atria · Build your chart — Anastasia Volkova';
+  // keep the chosen city when switching language
+  const i=cityIndex(); $('cities').innerHTML=CITIES[lang].map(c=>`<option value="${label(c)}"></option>`).join('');
+  if(i>=0) $('ct').value=label(CITIES[lang][i]);
+  refresh();
+}
+function cityIndex(){const v=($('ct').value||'').trim().toLowerCase(); if(!v) return -1;
+  for(const L of [lang, lang==='ru'?'en':'ru']){const C=CITIES[L]; let i=C.findIndex(c=>label(c).toLowerCase()===v); if(i<0) i=C.findIndex(c=>c[0].toLowerCase()===v); if(i>=0) return i;} return -1;}
+const mode=()=>document.querySelector('input[name=pm]:checked').value;
+function tzOff(zone,ms){const p={};new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=+x.value);
+ return (Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute,p.second)-ms)/3600e3;}
+function autoTz(lat,lon,y,m,d,hh,mi){try{const z=tzlookup(lat,lon);const loc=Date.UTC(y,m-1,d,hh,mi);let o=tzOff(z,loc);o=tzOff(z,loc-o*3600e3);return {z,o};}catch(e){return null;}}
+function place(){
+  if(mode()==='list'){const i=cityIndex(); if(i<0) return null; const c=CITIES[lang][i]; return {lat:c[1],lon:c[2],city:c[0]};}
+  const la=parseFloat($('la').value), lo=parseFloat($('lo').value);
+  if(isNaN(la)||isNaN(lo)||Math.abs(la)>90||Math.abs(lo)>180) return null;
+  return {lat:la,lon:lo,city:$('pn').value.trim()};
+}
+const fmtTz=o=>'UTC'+(o>=0?'+':'−')+String(Math.abs(o)).replace('.',lang==='ru'?',':'.');
+function refresh(){
+  $('unkw').hidden=!$('unk').checked; $('tm').disabled=$('unk').checked;
+  $('b-list').hidden=mode()!=='list'; $('b-man').hidden=mode()!=='manual';
+  $('b-tz').hidden=!$('tzman').checked;
+  const p=place(), ds=$('dt').value;
+  if($('tzman').checked){ $('tzbox').textContent=T('tzManual'); return; }
+  if(!p||!ds){ $('tzbox').textContent=T('tzWait'); return; }
+  const [y,m,d]=ds.split('-').map(Number), [hh,mi]=($('unk').checked||!$('tm').value)?[12,0]:$('tm').value.split(':').map(Number);
+  const a=autoTz(p.lat,p.lon,y,m,d,hh,mi);
+  $('tzbox').innerHTML=a?T('tzAuto')(fmtTz(a.o),a.z):T('tzFail');
+}
+document.querySelectorAll('#f input').forEach(i=>i.addEventListener('input',()=>{$('err').textContent='';$('done').hidden=true;refresh();}));
+document.querySelectorAll('#f input[type=radio],#f input[type=checkbox]').forEach(i=>i.addEventListener('change',refresh));
+function collect(){
+  const name=$('nm').value.trim(), ds=$('dt').value, unk=$('unk').checked, ts=$('tm').value;
+  if(!ds) return {err:T('eDate')};
+  const [y,m,d]=ds.split('-').map(Number); if(y<1900||y>2099) return {err:T('eYear')};
+  if(!unk&&!ts) return {err:T('eTime')};
+  const p=place();
+  if(!p) return {err:mode()==='list'?T('eList'):T('eMan')};
+  const [hh,mi]=unk?[12,0]:ts.split(':').map(Number);
+  let tz;
+  if($('tzman').checked){ tz=parseFloat(String($('tz').value).replace(',','.').replace('−','-')); if(isNaN(tz)||tz<-12||tz>14) return {err:T('eTz')}; }
+  else { const a=autoTz(p.lat,p.lon,y,m,d,hh,mi); if(!a) return {err:T('eTzAuto')}; tz=a.o; }
+  if(!unk&&Math.abs(p.lat)>66.5) return {err:T('ePolar')};
+  return {person:{name:name||T('defName'),gender:document.querySelector('input[name=g]:checked').value,y,m,d,hh,mi,timeKnown:!unk,tz,lat:p.lat,lon:p.lon,city:p.city,_ci:mode()==='list'?cityIndex():-1}};
+}
+function forLang(person,L){const p=Object.assign({},person); if(p._ci>=0) p.city=CITIES[L][p._ci][0]; if(p.name===UI.ru.defName||p.name===UI.en.defName) p.name=UI[L].defName; delete p._ci; return p;}
+function makeHtml(person,L){
+  const P=PART[L];
+  return HEAD.replace('__LANG__',L).replace('__FONTCSS__',FONTCSS)+P.body+LIBS+P.js
+    +'<script id="person" type="application/json">'+JSON.stringify(forLang(person,L)).replace(/</g,'\\u003c')+'<\/script>'+P.app+'</body></html>';
+}
+const fname=p=>('Atria '+p.name.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+' '+String(p.d).padStart(2,'0')+'.'+String(p.m).padStart(2,'0')+'.'+p.y).trim()+'.html';
+let cur=null, curUrl=null;
+function download(person){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([makeHtml(person,lang)],{type:'text/html'})); a.download=fname(person); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); return a.download;}
+function render(){ if(!cur) return; if(curUrl) URL.revokeObjectURL(curUrl);
+  curUrl=URL.createObjectURL(new Blob([makeHtml(cur,lang)],{type:'text/html'})); $('vf').src=curUrl;
+  $('vttl').textContent=forLang(cur,lang).name+' · '+String(cur.d).padStart(2,'0')+'.'+String(cur.m).padStart(2,'0')+'.'+cur.y; }
+function show(person){cur=person; render(); $('view').hidden=false; document.body.style.overflow='hidden'; history.pushState({atria:1},'');}
+function hide(){ $('view').hidden=true; document.body.style.overflow=''; $('vf').src='about:blank'; }
+$('f').onsubmit=e=>{e.preventDefault(); const r=collect(); if(r.err){$('err').textContent=r.err;return;} show(r.person);};
+$('dl').onclick=()=>{const r=collect(); if(r.err){$('err').textContent=r.err;return;} const f=download(r.person); $('done').hidden=false; $('done').textContent=T('done')(f);};
+$('vdl').onclick=()=>{ if(cur) download(cur); };
+$('vback').onclick=()=>{ if(history.state&&history.state.atria) history.back(); else hide(); };
+addEventListener('popstate',()=>{ if(!$('view').hidden) hide(); });
+document.querySelectorAll('.lsw button').forEach(b=>b.onclick=()=>{ if(b.dataset.lang===lang) return; lang=b.dataset.lang; try{localStorage.setItem('atria-lang',lang);}catch(e){} applyLang(); if(!$('view').hidden) render(); });
+applyLang();
+</script>
+</body>
+</html>
