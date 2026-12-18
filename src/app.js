@@ -38,7 +38,7 @@
   document.getElementById('pg-profile').innerHTML = `<header><div><p class="eyebrow">${esc(name)}</p><h1>Профиль</h1></div><div class="birth">${birthLine}</div></header>
 <div class="pics"><figure class="pic"><a href="#matrix" data-big="m"><img src="${MSVG}" alt="Матрица судьбы"></a><figcaption>Матрица судьбы · нажми, чтобы открыть разбор</figcaption></figure>
 <figure class="pic"><a href="#natal" data-big="n"><img src="${NSVG}" alt="Натальная карта"></a><figcaption>Натальная карта · нажми, чтобы открыть разбор</figcaption></figure></div>
-<p class="ov-h">Разборы</p><div class="ov">${TABS.map(([k, nm, h, hd]) => `<a href="#${k}"><b>${nm}</b><span>${esc(hd)}</span><i>Открыть →</i></a>`).join('')}</div>
+<p class="ov-h">Разборы</p><div class="ov">${TABS.map(([k, nm, h, hd]) => `<a href="#${k}"><b>${nm}</b><span>${esc(hd)}</span><i>Открыть <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" style="display:inline-block;vertical-align:-1px"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>`).join('')}</div>
 ${!timeKnown ? '<p class="note">Время рождения не указано, поэтому нет домов, Асцендента, MC и глобуса. Всё остальное посчитано по дате.</p>' : ''}`;
 
   // ---------- разборы ----------
