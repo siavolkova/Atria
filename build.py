@@ -11,7 +11,7 @@ import jsx
 from pre import pre
 from cities_en import CITIES as CEN, COUNTRIES as COEN
 
-BACK = {'en': 'https://designportfoliov2-pink.vercel.app/atria.html', 'ru': 'https://designportfoliov2-pink.vercel.app/ru/atria.html'}
+BACK = {'en': 'https://volkova.website/atria.html', 'ru': 'https://volkova.website/ru/atria.html'}
 R = lambda *p: open(os.path.join(ROOT, *p), encoding='utf-8').read()
 safe = lambda js: js.replace('</script', '<\\/script')
 TR = json.load(open(os.path.join(ROOT, 'i18n', 'en.json'), encoding='utf-8'))
