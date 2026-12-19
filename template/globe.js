@@ -18,7 +18,7 @@ const MEAN = {
   neptune:{ASC:"размытость, вдохновение",DSC:"иллюзии в людях",MC:"неясная карьера",IC:"туманный дом"},
   pluto:{ASC:"трансформация",DSC:"тяжёлые связи",MC:"власть, кризисы",IC:"кризисы дома"}
 };
-// города на зелёных линиях (Юпитер, Венера, Меркурий, до ~100 км) и в зоне линий Солнца (до ~400 км), 
+// города на зелёных линиях (Юпитер, Венера, Меркурий, до ~100 км) и в зоне линий Солнца (до ~400 км), время 00:28
 
 const state = {on:new Set(LINES.map(p=>p.key)), angles:new Set(["ASC","DSC","MC","IC"]), off:new Set(), sel:"jupiter", zoom:1};
 const vis = f => state.on.has(f.key) && state.angles.has(f.ang) && !state.off.has(f.key+"|"+f.ang);
@@ -69,7 +69,7 @@ function draw(){
   const c = proj.invert([W/2,W/2]);
   const boxes=[];
   ctx.font = "500 10.5px 'Onest', system-ui, sans-serif";
-  for(const [name,lat,lon] of CITIES){ if(d3.geoDistance([lon,lat],c) > Math.PI/2 - 0.05) continue; const [x,y]=proj([lon,lat]); const tw=ctx.measureText(name).width; boxes.push(false?[x,y+5,x+tw+16,y+22]:[x-4,y-9,x+tw+16,y+8]); }
+  for(const [name,lat,lon] of CITIES){ if(d3.geoDistance([lon,lat],c) > Math.PI/2 - 0.05) continue; const [x,y]=proj([lon,lat]); const tw=ctx.measureText(name).width; boxes.push(name==="Тараз"?[x,y+5,x+tw+16,y+22]:[x-4,y-9,x+tw+16,y+8]); }
   const hit=b=>boxes.some(a=>b[0]<a[2]&&b[2]>a[0]&&b[1]<a[3]&&b[3]>a[1]);
   ctx.font = "400 9.5px 'Onest', system-ui, sans-serif";
   for(const [name,lat,lon] of LINE_CITIES){
@@ -88,7 +88,7 @@ function draw(){
     const [x,y] = proj([lon,lat]);
     ctx.beginPath(); ctx.arc(x,y,3.4,0,2*Math.PI); ctx.fillStyle="#9C97F5"; ctx.fill();
     ctx.lineWidth=1.5; ctx.strokeStyle="#0C0D14"; ctx.stroke();
-    if(false){ctx.fillStyle="rgba(12,13,20,.8)";const tw0=ctx.measureText(name).width;ctx.fillRect(x+6,y+5,tw0+8,17);ctx.fillStyle="#F2F3F7";ctx.fillText(name,x+10,y+18);continue;}
+    if(name==="Тараз"){ctx.fillStyle="rgba(12,13,20,.8)";const tw0=ctx.measureText(name).width;ctx.fillRect(x+6,y+5,tw0+8,17);ctx.fillStyle="#F2F3F7";ctx.fillText(name,x+10,y+18);continue;}
     const tw = ctx.measureText(name).width;
     ctx.fillStyle="rgba(12,13,20,.8)"; ctx.fillRect(x+6,y-8,tw+8,15);
     ctx.fillStyle="#F2F3F7"; ctx.fillText(name,x+10,y+3);

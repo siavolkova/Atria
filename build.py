@@ -47,7 +47,7 @@ def part(lang):
     if lang == 'en':
         q = lambda t: t.replace('«', '“').replace('»', '”')
         body = q(tr_body(body)); src = [q(en_js(s, f == 'texts')) for s, f in zip(src, SRC)]
-        year, globe, app = q(en_js(year)), q(en_js(globe)), q(en_js(app)); x = X_EN
+        year, globe, app = q(en_js(year)).replace('textContent=`${y} year`', 'textContent=`${y}`'), q(en_js(globe)), q(en_js(app)); x = X_EN
     js = f'<script>var ATRIA_X={json.dumps(x, ensure_ascii=False)};</script>\n' + '\n'.join(f'<script>{safe(s)}</script>' for s in src + [year, globe])
     return {'body': body + '\n', 'js': js + '\n', 'app': f'<script>{safe(app)}</script>\n'}
 
