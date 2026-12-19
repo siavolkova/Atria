@@ -68,15 +68,8 @@ ${!timeKnown ? '<p class="note">Время рождения не указано,
     pg.querySelector('.sub').innerHTML = `январь ${Y0} – январь ${Y1 + 1} · натальная карта ${birth.d}.${pad(birth.m)}.${birth.y}${timeKnown ? ', ' + timeS : ''}${P.city ? ', ' + esc(P.city) : ''} · матрица судьбы`;
     pg.querySelector('.note').textContent = `Сверху — матрица: личный год (с ${birth.d} ${MONG[birth.m - 1]}) и возрастной аркан. Соляр — темы года от дня рождения до следующего. Прогноз — главное по астрологии на календарный год. Ниже шесть дорожек по темам жизни: работа, деньги, дом, любовь, учёба и документы, силы. Зелёный — благоприятно (что планировать), жёлтый — важные перемены, не обязательно плохие, оранжевый — напряжённо, красный — трудно. Под месяцами: переломы — медленные повороты на полгода–год, этап — тема, вокруг которой крутятся два-три года, точки — точные даты событий. Наведите на отрезок или точку, чтобы прочитать подробности.`;
     pg.querySelector('#ysel').innerHTML = '<option value="">Выбрать год</option>' + Array.from({ length: Y1 - Y0 + 1 }, (_, i) => `<option value="${Y0 + i}">${Y0 + i}</option>`).join('');
-    const COLV = { good: 'var(--p-g)', bad: 'var(--p-r)', chg: 'var(--p-v)', mid: 'var(--p-y)' };
-    const cards = [];
-    for (const [yr, kind, ttl, txt] of F.FC) {
-      const y = +yr;
-      cards.push(`<div class="card"><div class="k">${y}</div><div class="v" style="color:${COLV[kind]}">${esc(ttl)}</div><p style="white-space:pre-line">${esc(txt)}</p></div>`);
-      const N = MATRIX.personalYear(mx, y), age = F.AGE.find(r => r[0] <= `${y}-07-01` && r[1] >= `${y}-07-01`);
-      cards.push(`<div class="card"><div class="k">С ${birth.d} ${MONG[birth.m - 1]} ${y}</div><div class="v" style="color:var(--matrix)">${X.ARC[N][0]}${age ? ' + ' + age[3] : ''}</div><p>Матрица: год ${N} — ${X.ARC[N][1]}.${age ? ` Возраст ${age[2]} — ${X.ARC[age[2]][1]}.` : ''}</p></div>`);
-    }
-    pg.querySelector('.summary').innerHTML = cards.join('');
+    // the year and matrix are read from the chart bands and their tooltips; no duplicate summary cards
+    pg.querySelector('.summary').innerHTML = '';
     pg.querySelector('#svg').setAttribute('aria-label', `Шкала тяжести, удачи и перемен с ${Y0} по ${Y1} год`);
     YEAR = initYear(F);
     return YEAR;
