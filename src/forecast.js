@@ -12,10 +12,16 @@ var FORECAST = (function () {
     const LON = {}, SPD = {};
     for (const p of TRP) { LON[p] = new Float64Array(ND); SPD[p] = new Float64Array(ND); }
     const NL = new Float64Array(ND);
-    for (let i = 0; i < ND; i++) {
-      const dt = new Date(T0 + i * DAY + 12 * 3600e3);
-      for (const p of TRP) LON[p][i] = AS.lonOf(p, dt);
-      NL[i] = AS.trueNode(dt);
+    // slow planets move under a quarter of a degree a day: compute every 4th day and interpolate (error under 0.01°)
+    const KS = 4;
+    for (let i = 0; i < ND; i++) NL[i] = AS.trueNode(new Date(T0 + i * DAY + 12 * 3600e3));
+    for (const p of TRP) {
+      const L = LON[p], u = [];
+      for (let i = -KS; i < ND + 2 * KS; i += KS) { const v = AS.lonOf(p, new Date(T0 + i * DAY + 12 * 3600e3)); u.push(u.length ? u[u.length - 1] + sd(v, u[u.length - 1]) : v); }
+      for (let i = 0; i < ND; i++) {
+        const k = ((i / KS) | 0) + 1, f = i / KS - k + 1, p0 = u[k - 1], p1 = u[k], p2 = u[k + 1], p3 = u[k + 2];
+        L[i] = f ? norm(p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)))) : norm(p1);
+      }
     }
     for (const p of TRP) for (let i = 0; i < ND; i++) SPD[p][i] = sd(LON[p][Math.min(ND - 1, i + 1)], LON[p][Math.max(0, i - 1)]) / 2;
 
@@ -74,7 +80,7 @@ var FORECAST = (function () {
         const tg = a === 0 || a === 180 ? [norm(me[q] + a)] : [norm(me[q] + a), norm(me[q] - a)];
         const s = new Float64Array(ND); let mxv = 0;
         for (const t of tg) for (let i = 0; i < ND; i++) {
-          const o = Math.abs(sd(lon[i], t)); if (o >= Mo) continue;
+          let o = lon[i] - t; o -= 360 * Math.round(o / 360); if (o < 0) o = -o; if (o >= Mo) continue;
           s[i] += (1 - o / Mo) * (Math.abs(spd[i]) < .25 * mean ? 1.3 : 1); if (s[i] > mxv) mxv = s[i];
         }
         if (!mxv) continue;
@@ -242,39 +248,50 @@ var FORECAST = (function () {
     const ts = Array.from({ length: NS }, (_, k) => T0 + k * STEP * DAY);
     const isoS = k => iso(ts[k]), shift = (k, d) => iso(ts[k] + d * DAY);
     const progLon = {};
-    for (const p of PRGN) progLon[p] = ts.map(t => AS.lonOf(p, pdate(t)));
+    // a progressed year is one day of ephemeris: compute every 8th step and interpolate
     for (const p of PRGN) {
-      const prev = {};
+      const kn = []; for (let k = 0; k < NS + 8; k += 8) kn.push(AS.lonOf(p, pdate(T0 + k * STEP * DAY)));
+      progLon[p] = ts.map((_, k) => { const j = (k / 8) | 0, f = k / 8 - j; return f ? norm(kn[j] + sd(kn[j + 1], kn[j]) * f) : kn[j]; });
+    }
+    // targets are fixed points of the birth chart: list them once, keep the previous value in a typed array
+    const W_ = (x, t) => ((x - t + 540) % 360) - 180;
+    for (const p of PRGN) {
+      const TG = [];
+      for (const q of NP) {
+        if (q === p || me[q] == null) continue;
+        for (const a of [0, 90, 180, 120]) for (const sg of (a === 0 || a === 180 ? [1] : [1, -1])) TG.push([q, a, norm(me[q] + sg * a)]);
+      }
+      const prev = new Float64Array(TG.length).fill(NaN), lon = progLon[p];
+      const moon = p === 'Луна', w = moon ? 35 : 150, nm = 'Прогрессивн' + (p === 'Луна' || p === 'Венера' ? 'ая ' : p === 'Солнце' ? 'ое ' : 'ый ') + p;
       for (let k = 0; k < NS; k++) {
-        const x = progLon[p][k];
-        for (const q of NP) {
-          if (q === p || me[q] == null) continue;
-          for (const a of [0, 90, 180, 120]) for (const sg of (a === 0 || a === 180 ? [1] : [1, -1])) {
-            const val = sd(x, norm(me[q] + sg * a)), key = q + a + sg;
-            if (key in prev && prev[key] * val < 0 && Math.abs(val) < 1) {
-              const moon = p === 'Луна', w = moon ? 35 : 150, tn = tone(p, q, a);
-              PEV.push([shift(k, -w), shift(k, w), tn, plain('Прогрессивн' + (p === 'Луна' || p === 'Венера' ? 'ая ' : p === 'Солнце' ? 'ое ' : 'ый ') + p, a, q), phrase(moon, q, tn), isoS(k)]);
-            }
-            prev[key] = val;
+        const x = lon[k];
+        for (let j = 0; j < TG.length; j++) {
+          const val = W_(x, TG[j][2]), pv = prev[j];
+          if (pv * val < 0 && Math.abs(val) < 1) {
+            const q = TG[j][0], a = TG[j][1], tn = tone(p, q, a);
+            PEV.push([shift(k, -w), shift(k, w), tn, plain(nm, a, q), phrase(moon, q, tn), isoS(k)]);
           }
+          prev[j] = val;
         }
       }
     }
     {
-      const prev = {}, DIRN = ['Солнце', 'Луна', 'Меркурий', 'Венера', 'Марс', 'Юпитер', 'Сатурн', 'Уран', 'Нептун', 'Плутон'].concat(H ? ['Асц', 'MC'] : []), OUT = new Set(['Уран', 'Нептун', 'Плутон']);
+      const DIRN = ['Солнце', 'Луна', 'Меркурий', 'Венера', 'Марс', 'Юпитер', 'Сатурн', 'Уран', 'Нептун', 'Плутон'].concat(H ? ['Асц', 'MC'] : []), OUT = new Set(['Уран', 'Нептун', 'Плутон']);
+      const TG = [];
+      for (const dn of DIRN) for (const q of NP) {
+        if (q === dn || me[q] == null || (OUT.has(dn) && OUT.has(q))) continue;
+        for (const a of [0, 90, 180]) TG.push([dn, q, a, me[dn], norm(me[q] + a), norm(me[q] - 90)]);
+      }
+      const prev = new Float64Array(TG.length).fill(NaN);
       for (let k = 0; k < NS; k++) {
-        const arc = sd(progLon['Солнце'][k], me['Солнце']) < -90 ? norm(progLon['Солнце'][k] - me['Солнце']) : norm(progLon['Солнце'][k] - me['Солнце']);
-        for (const dn of DIRN) {
-          const x = norm(me[dn] + arc);
-          for (const q of NP) {
-            if (q === dn || me[q] == null || (OUT.has(dn) && OUT.has(q))) continue;
-            for (const a of [0, 90, 180]) {
-              const val = a === 90 ? [sd(x, norm(me[q] + 90)), sd(x, norm(me[q] - 90))].sort((u, v) => Math.abs(u) - Math.abs(v))[0] : sd(x, norm(me[q] + a));
-              const key = dn + q + a;
-              if (key in prev && prev[key] * val < 0 && Math.abs(val) < 1) { const tn = tone(dn, q, a); PEV.push([shift(k, -180), shift(k, 180), tn, plain('Дирекция: ' + (DN[dn] || dn), a, q), phrase(false, q, tn), isoS(k)]); }
-              prev[key] = val;
-            }
-          }
+        const arc = norm(progLon['Солнце'][k] - me['Солнце']);
+        for (let j = 0; j < TG.length; j++) {
+          const [dn, q, a, m0, t1, t2] = TG[j], x = norm(m0 + arc);
+          let val = W_(x, t1);
+          if (a === 90) { const v2 = W_(x, t2); if (Math.abs(v2) < Math.abs(val)) val = v2; }
+          const pv = prev[j];
+          if (pv * val < 0 && Math.abs(val) < 1) { const tn = tone(dn, q, a); PEV.push([shift(k, -180), shift(k, 180), tn, plain('Дирекция: ' + (DN[dn] || dn), a, q), phrase(false, q, tn), isoS(k)]); }
+          prev[j] = val;
         }
       }
     }
